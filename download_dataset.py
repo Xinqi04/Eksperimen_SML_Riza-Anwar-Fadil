@@ -98,6 +98,20 @@ def validate_dataset(df):
 def update_dataset():
     new_df = download_dataset()
 
+    # Drop incomplete rows (e.g. today's or holiday rows from yfinance)
+    nan_rows = new_df[new_df.isnull().any(axis=1)]
+
+    if not nan_rows.empty:
+        dropped_dates = ", ".join(
+            nan_rows["Date"].dt.strftime("%Y-%m-%d").tolist()
+        )
+        log(
+            f"Dropped {len(nan_rows)} row(s) with missing values: "
+            f"{dropped_dates}",
+            "WARNING"
+        )
+        new_df = new_df.dropna().reset_index(drop=True)
+
     validate_dataset(new_df)
 
     if RAW_PATH.exists():
